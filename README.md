@@ -152,6 +152,9 @@ with the rest.
 * Pull before you start, commit and push small steps.
 * One sentence per line keeps diffs readable and merge conflicts rare.
 * The PDFs are not committed (see `.gitignore`); everyone builds their own.
+  GitHub also builds them on every push (`.github/workflows/build.yml`):
+  under *Actions*, open the run of a commit and download the PDFs under
+  *Artifacts*. GitHub deletes them after 90 days.
 * Text that would reveal the authors (“in our earlier work [12]”) goes into
   `#anon[…]`; it is replaced by “ANONYMIZED” in the submission.
 * Figures need alt text (`image(…, alt: "…")`): ACM requires descriptions of

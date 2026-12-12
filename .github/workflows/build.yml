@@ -1,0 +1,46 @@
+# Builds the PDFs with `make` on every push and keeps them with the run:
+# open the run under "Actions" and download them under "Artifacts".
+name: Build PDFs
+
+on:
+  push:
+  workflow_dispatch: # also allow starting a build by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: typst-community/setup-typst@v5
+        with:
+          # A fixed version, so that a new Typst release never changes the PDFs
+          typst-version: 0.15.1
+
+      - name: Build
+        run: make draft submission camera-ready sample
+
+      # One artifact per PDF, uploaded without zipping, so each opens directly
+      - uses: actions/upload-artifact@v7
+        with:
+          path: main.pdf
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: main-submission.pdf
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: main-camera-ready.pdf
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: sample.pdf
+          archive: false
+          if-no-files-found: error
