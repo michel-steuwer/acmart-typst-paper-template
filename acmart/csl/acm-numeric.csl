@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="never" default-locale="en-US" page-range-format="expanded">
+  <info>
+    <title>ACM Reference Format (numeric, acmart natbib)</title>
+    <title-short>ACM numeric</title-short>
+    <id>urn:acmart-typst:csl:acm-numeric.csl</id>
+    <link href="https://ctan.org/pkg/acmart" rel="documentation"/>
+    <author>
+      <name>typst-acmart contributors</name>
+    </author>
+    <category citation-format="numeric"/>
+    <category field="engineering"/>
+    <summary>Replicates ACM-Reference-Format.bst with natbib's acmnumeric citation style: [1, 7, 11–13].</summary>
+    <updated>2026-12-09T00:00:00+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
+  </info>
+  <!-- Written for Typst 0.15 (hayagriva 0.10) to reproduce the acmart
+       LaTeX output (ACM-Reference-Format.bst + natbib).  Notes:
+       * Citations mark the part hyperref colours with text-decoration=
+         "underline"; the template must turn it into colour (or drop it):
+           show cite: it => { show underline: u => text(fill: c, u.body); it }
+       * Straight apostrophes from the .bib (and hayagriva's "Master's thesis")
+         become ’ with  show bibliography: it => { show "'": "’"; it }
+       * Not available to CSL in Typst, so not printed: eprint/arXiv,
+         articleno/eid + numpages, lastaccessed, organization of
+         @inproceedings, howpublished when a note is present, address when a
+         location is present (ACM DL "(City, Country)" after the booktitle).
+       * .bib hints: write DOIs/URLs without "\_", wrap particles as
+         {de Moura}, use type = {Ph. D. Dissertation} for @phdthesis. -->
+  <locale xml:lang="en">
+    <terms>
+      <term name="month-01">January</term>
+      <term name="month-02">February</term>
+      <term name="month-03">March</term>
+      <term name="month-04">April</term>
+      <term name="month-05">May</term>
+      <term name="month-06">June</term>
+      <term name="month-07">July</term>
+      <term name="month-08">August</term>
+      <term name="month-09">September</term>
+      <term name="month-10">October</term>
+      <term name="month-11">November</term>
+      <term name="month-12">December</term>
+      <term name="month-01" form="short">Jan.</term>
+      <term name="month-02" form="short">Feb.</term>
+      <term name="month-03" form="short">March</term>
+      <term name="month-04" form="short">April</term>
+      <term name="month-05" form="short">May</term>
+      <term name="month-06" form="short">June</term>
+      <term name="month-07" form="short">July</term>
+      <term name="month-08" form="short">Aug.</term>
+      <term name="month-09" form="short">Sept.</term>
+      <term name="month-10" form="short">Oct.</term>
+      <term name="month-11" form="short">Nov.</term>
+      <term name="month-12" form="short">Dec.</term>
+      <term name="and">and</term>
+      <term name="et-al">et al.</term>
+      <term name="in">In</term>
+      <term name="retrieved">Retrieved</term>
+      <term name="from">from</term>
+      <term name="no date" form="short">[n. d.]</term>
+      <!-- long form is used by #cite(form: "year") -->
+      <term name="no date">[n. d.]</term>
+      <term name="editor" form="short">
+        <single>Ed.</single>
+        <multiple>Eds.</multiple>
+      </term>
+    </terms>
+  </locale>
+
+  <!-- ===== Names ===================================================== -->
+  <!-- format.names: "First von Last, Jr", "A and B", "A, B, and C" -->
+  <macro name="author-full">
+    <names variable="author">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" delimiter-precedes-et-al="always"/>
+      <substitute>
+        <names variable="editor">
+          <name and="text" delimiter=", " delimiter-precedes-last="contextual" delimiter-precedes-et-al="always"/>
+          <label form="short" prefix=" (" suffix=")"/>
+        </names>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="author">
+    <choose>
+      <if position="first subsequent" match="any">
+        <names variable="author">
+          <name form="short" and="text" delimiter=", " delimiter-precedes-last="never" et-al-min="3" et-al-use-first="1"/>
+          <substitute>
+            <names variable="editor"/>
+          </substitute>
+        </names>
+      </if>
+      <else>
+        <text macro="author-full"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- format.editors.fml for the "in" types: "A and B (Eds.)" -->
+  <macro name="editor">
+    <names variable="editor">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" delimiter-precedes-et-al="always"/>
+      <label form="short" prefix=" (" suffix=")"/>
+    </names>
+  </macro>
+  <!-- sort.format.names -->
+  <macro name="sort-author">
+    <names variable="author">
+      <name name-as-sort-order="all" sort-separator=" " delimiter="   " initialize-with=" "/>
+      <substitute>
+        <names variable="editor"/>
+        <text variable="authority"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="sort-year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <!-- ===== Dates ===================================================== -->
+  <!-- output.year.check: "2024" (+ \natexlab{a} in author-year mode) -->
+  <macro name="year">
+    <group>
+      <choose>
+        <if variable="issued">
+          <date variable="issued">
+            <date-part name="year"/>
+          </date>
+        </if>
+        <else>
+          <text term="no date" form="short"/>
+        </else>
+      </choose>
+      
+    </group>
+  </macro>
+  <!-- format.day.month.year: "(Aug. 2020)", "(23 Oct. 2008)", "(2020)" -->
+  <macro name="day-month-year">
+    <choose>
+      <if variable="issued">
+        <date variable="issued" prefix="(" suffix=")">
+          <date-part name="day" suffix=" "/>
+          <date-part name="month" form="short" suffix=" "/>
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else>
+        <text term="no date" form="short" prefix="(" suffix=")"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- ===== Titles ==================================================== -->
+  <!-- format.btitle: emphasized title with optional " (2nd ed.)" -->
+  <macro name="btitle">
+    <group delimiter=" ">
+      <text variable="title" font-style="italic"/>
+      <group prefix="(" suffix=")">
+        <text variable="edition" text-case="lowercase"/>
+        <text value=" ed."/>
+      </group>
+    </group>
+  </macro>
+  <macro name="booktitle">
+    <group delimiter=" ">
+      <text variable="container-title" font-style="italic"/>
+      <choose>
+        <if type="paper-conference article-journal" match="none">
+          <group prefix="(" suffix=")">
+            <text variable="edition" text-case="lowercase"/>
+            <text value=" ed."/>
+          </group>
+        </if>
+      </choose>
+    </group>
+  </macro>
+
+  <!-- ===== Series / volumes ========================================== -->
+  <!-- format.series (inproceedings): " (Series, Vol. 3)" in italics -->
+  <macro name="series-paren">
+    <group prefix="(" suffix=")" font-style="italic" delimiter=", ">
+      <text variable="collection-title"/>
+      <choose>
+        <if variable="volume">
+          <text macro="vol"/>
+        </if>
+        <else>
+          <text variable="issue"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <macro name="vol">
+    <group delimiter=" ">
+      <text value="Vol."/>
+      <text variable="volume"/>
+    </group>
+  </macro>
+  <!-- format.bvolume: "Series, Vol. 3" or "Vol. 3" -->
+  <macro name="bvolume">
+    <choose>
+      <if variable="volume">
+        <group delimiter=", ">
+          <text variable="collection-title"/>
+          <text macro="vol"/>
+        </group>
+      </if>
+    </choose>
+  </macro>
+  <!-- format.number.series: "Number 3 in Series" (only without volume) -->
+  <macro name="number-series">
+    <choose>
+      <if variable="volume" match="none">
+        <choose>
+          <if variable="issue">
+            <group delimiter=" ">
+              <text value="Number"/>
+              <text variable="issue"/>
+              <group delimiter=" ">
+                <text value="in"/>
+                <text variable="collection-title"/>
+              </group>
+            </group>
+          </if>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+
+  <!-- ===== Pages ===================================================== -->
+  <!-- hayagriva reads neither articleno nor numpages: acm-bib() (lib.typ)
+       renames them to chapter (chapter-number) resp. edition / pagetotal -->
+  <macro name="articleno">
+    <group delimiter=" ">
+      <text value="Article"/>
+      <text variable="chapter-number"/>
+    </group>
+  </macro>
+  <macro name="numpages">
+    <group delimiter=" ">
+      <choose>
+        <if variable="number-of-pages">
+          <text variable="number-of-pages"/>
+        </if>
+        <else-if type="book" match="none">
+          <text variable="edition"/>
+        </else-if>
+      </choose>
+      <text value="pages"/>
+    </group>
+  </macro>
+  <!-- format.pages.check.without.articleno + format.articleno.numpages -->
+  <macro name="pages-articleno">
+    <choose>
+      <if variable="chapter-number">
+        <choose>
+          <if variable="number-of-pages edition" match="any">
+            <text macro="numpages"/>
+          </if>
+          <else-if variable="page">
+            <group delimiter=" ">
+              <text variable="page"/>
+              <text value="pages"/>
+            </group>
+          </else-if>
+        </choose>
+      </if>
+      <else-if variable="page">
+        <text variable="page"/>
+      </else-if>
+      <else>
+        <text macro="numpages"/>
+      </else>
+    </choose>
+  </macro>
+  <!-- publisher (or organization / institution / school), address -->
+  <macro name="publisher">
+    <group delimiter=", ">
+      <choose>
+        <if variable="publisher">
+          <text variable="publisher"/>
+        </if>
+        <else>
+          <text variable="authority"/>
+        </else>
+      </choose>
+      <text variable="publisher-place"/>
+    </group>
+  </macro>
+
+  <!-- ===== Entry types =============================================== -->
+  <macro name="article">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title"/>
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <choose>
+            <if variable="volume issue" match="any">
+              <group delimiter=" ">
+                <text variable="container-title" font-style="italic"/>
+                <group delimiter=", ">
+                  <text variable="volume"/>
+                  <text variable="issue"/>
+                  <text macro="articleno"/>
+                </group>
+              </group>
+            </if>
+            <else>
+              <group delimiter=", ">
+                <text variable="container-title" font-style="italic"/>
+                <text macro="articleno"/>
+              </group>
+            </else>
+          </choose>
+          <text macro="day-month-year"/>
+        </group>
+        <text macro="pages-articleno"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="inproceedings">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title"/>
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <text term="in"/>
+          <text macro="booktitle"/>
+          <choose>
+            <if variable="collection-title">
+              <text macro="series-paren"/>
+            </if>
+          </choose>
+        </group>
+        <text macro="editor"/>
+        <choose>
+          <if variable="collection-title" match="none">
+            <text macro="vol"/>
+          </if>
+        </choose>
+      </group>
+      <group delimiter=", ">
+        <text macro="publisher"/>
+        <text macro="articleno"/>
+        <text macro="pages-articleno"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="incollection">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title"/>
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <text term="in"/>
+          <text macro="booktitle"/>
+        </group>
+        <text macro="editor"/>
+      </group>
+      <text macro="bvolume"/>
+      <text macro="number-series"/>
+      <group delimiter=", ">
+        <text macro="publisher"/>
+        <group delimiter=" ">
+          <text value="Chapter"/>
+          <number variable="chapter-number"/>
+        </group>
+        <text variable="page"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="book">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text macro="btitle"/>
+      <text macro="bvolume"/>
+      <text macro="number-series"/>
+      <text macro="publisher"/>
+      <choose>
+        <if variable="page">
+          <group delimiter=" ">
+            <text variable="page"/>
+            <text value="pages"/>
+          </group>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="inbook">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text macro="btitle"/>
+      <text macro="bvolume"/>
+      <text macro="number-series"/>
+      <group delimiter=", ">
+        <text macro="publisher"/>
+        <group delimiter=" ">
+          <text value="Chapter"/>
+          <number variable="chapter-number"/>
+        </group>
+        <text variable="page"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="thesis">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title" font-style="italic"/>
+      <text variable="genre"/>
+      <text macro="publisher"/>
+    </group>
+  </macro>
+  <macro name="report">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text macro="btitle"/>
+      <group delimiter=" ">
+        <choose>
+          <if variable="genre">
+            <text variable="genre" text-case="title"/>
+          </if>
+          <else>
+            <text value="Technical Report"/>
+          </else>
+        </choose>
+        <text variable="number"/>
+      </group>
+      <text macro="publisher"/>
+      <choose>
+        <if variable="page">
+          <group delimiter=" ">
+            <text variable="page"/>
+            <text value="pages"/>
+          </group>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="manuscript">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title"/>
+      <text macro="day-month-year"/>
+    </group>
+  </macro>
+  <!-- misc / booklet: plain title, howpublished ends up in "note" -->
+  <macro name="misc">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text variable="title"/>
+      <choose>
+        <if variable="page">
+          <group delimiter=" ">
+            <text variable="page"/>
+            <text value="pages"/>
+          </group>
+        </if>
+        <else>
+          <text macro="numpages"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <!-- manual / online / software / dataset: emphasized title, organization -->
+  <macro name="manual">
+    <group delimiter=". ">
+      <text macro="author"/>
+      <text macro="year"/>
+      <text macro="btitle"/>
+      <text macro="publisher"/>
+    </group>
+  </macro>
+  <macro name="body">
+    <choose>
+      <if type="article-journal article-magazine article-newspaper periodical" match="any">
+        <text macro="article"/>
+      </if>
+      <else-if type="paper-conference">
+        <text macro="inproceedings"/>
+      </else-if>
+      <else-if type="chapter entry entry-encyclopedia entry-dictionary" match="any">
+        <choose>
+          <if variable="container-title">
+            <text macro="incollection"/>
+          </if>
+          <else>
+            <text macro="inbook"/>
+          </else>
+        </choose>
+      </else-if>
+      <else-if type="book collection" match="any">
+        <text macro="book"/>
+      </else-if>
+      <else-if type="thesis">
+        <text macro="thesis"/>
+      </else-if>
+      <else-if type="report">
+        <text macro="report"/>
+      </else-if>
+      <else-if type="manuscript">
+        <text macro="manuscript"/>
+      </else-if>
+      <else-if type="document">
+        <text macro="misc"/>
+      </else-if>
+      <else>
+        <text macro="manual"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- ===== Trailing blocks =========================================== -->
+  <!-- output.issue.doi.coden.isxn.lccn.url.eprint.note -->
+  <!-- output.issue.doi.coden.isxn.lccn.url.eprint: "doi:" + DOI, else the URL.
+       ACM-Reference-Format.bst ignores biblatex's urldate and prints its own
+       field "lastaccessed" as "Retrieved <date> from <url>": acm-bib()
+       passes lastaccessed as urldate (CSL accessed) and hides a urldate.
+       The arXiv "eprint" (+ archivePrefix, primaryClass) is not available in
+       CSL either: acm-bib() (lib.typ) writes the bst's "arXiv:ID [class]"
+       into the "type" field (CSL genre; used only by reports and theses),
+       printed before the DOI. -->
+  <macro name="access">
+    <group delimiter=" ">
+    <choose>
+      <if type="report thesis" match="none">
+        <text variable="genre"/>
+      </if>
+    </choose>
+    <choose>
+      <if variable="DOI">
+        <text variable="DOI" prefix="doi:"/>
+      </if>
+      <else>
+        <!-- the bst's lastaccessed (acm-bib passes it as urldate):
+             "Retrieved November 2, 2026 from URL" -->
+        <group delimiter=" ">
+          <group delimiter=" ">
+            <text value="Retrieved"/>
+            <date variable="accessed"><date-part name="month" form="long" suffix=" "/><date-part name="day" suffix=", "/><date-part name="year"/></date>
+            <text value="from"/>
+          </group>
+          <text variable="URL"/>
+        </group>
+      </else>
+    </choose>
+    </group>
+  </macro>
+  <macro name="note">
+    <text variable="note" suffix="."/>
+  </macro>
+
+  <citation collapse="citation-number" after-collapse-delimiter=",&#160;">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <!-- natbib never breaks a line inside a numeric citation list (\penalty\@m) -->
+    <layout prefix="[" suffix="]" delimiter=",&#160;">
+      <!-- text-decoration="underline" is a MARKER, not meant to be visible:
+           it singles out the part that hyperref colours in LaTeX.  The template
+           turns it into colour (or removes it) with
+             show cite: it => { show underline: u => text(fill: c, u.body); it } -->
+      <group delimiter=", ">
+        <text variable="citation-number" text-decoration="underline"/>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography entry-spacing="0">
+    <sort>
+      <key variable="author"/>
+      <key variable="editor"/>
+      <key macro="sort-year"/>
+      <key variable="title"/>
+    </sort>
+    <layout>
+      <!-- no second-field-align: the template typesets the label "[n]" like
+           LaTeX's thebibliography (right-aligned, \labelsep, hanging indent) -->
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=" ">
+        <text macro="body" suffix="."/>
+        <text macro="access"/>
+        <text macro="note"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>

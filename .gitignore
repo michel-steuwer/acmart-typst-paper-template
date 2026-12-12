@@ -1,0 +1,6 @@
+# Built PDFs (figures in figures/ may be PDFs, so only these are ignored)
+/main.pdf
+/main-submission.pdf
+/main-camera-ready.pdf
+/sample.pdf
+.DS_Store

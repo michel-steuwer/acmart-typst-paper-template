@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="60" viewBox="0 0 360 60">
+  <!-- An example figure; replace it with your own (SVG, PDF, PNG or JPEG). -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <g font-family="Linux Biolinum O" font-size="13" text-anchor="middle" fill="#000">
+    <rect x="1" y="15" width="90" height="30" rx="4" fill="#eef" stroke="#333"/>
+    <text x="46" y="34.5">source program</text>
+    <rect x="135" y="15" width="90" height="30" rx="4" fill="#efe" stroke="#333"/>
+    <text x="180" y="34.5" font-variant="small-caps">Tool</text>
+    <rect x="269" y="15" width="90" height="30" rx="4" fill="#eef" stroke="#333"/>
+    <text x="314" y="34.5">output</text>
+  </g>
+  <line x1="91" y1="30" x2="133" y2="30" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="225" y1="30" x2="267" y2="30" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+</svg>

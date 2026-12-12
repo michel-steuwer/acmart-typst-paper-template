@@ -1,0 +1,6 @@
+{
+  // Tinymist (the Typst extension): use only the fonts of this repository,
+  // as `make` does, so that the preview looks exactly like the PDF.
+  "tinymist.fontPaths": ["${workspaceFolder}/fonts"],
+  "tinymist.systemFonts": false
+}

@@ -1,0 +1,14 @@
+[package]
+name = "acmart"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Michel Steuwer"]
+description = "The ACM acmart class (acmsmall) for Typst, reproducing the look of the LaTeX output."
+keywords = ["acm", "acmart", "pacmpl", "sigplan", "paper"]
+categories = ["paper"]
+compiler = "0.15.0"
+exclude = ["papers", "tests", "tools", "starter", "template/main.pdf"]
+
+[template]
+path = "template"
+entrypoint = "main.typ"
